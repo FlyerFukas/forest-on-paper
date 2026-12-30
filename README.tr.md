@@ -31,4 +31,6 @@ Sonra `map/index.html` dosyası tarayıcıda açılır, internet gerekmez. Sın�
 - Kodun lisansı GPL-3.0-only. Verinin koşulları ayrıdır: OpenStreetMap içeren tablolar ODbL ile paylaşılır, indirilen bölge sınırları ticari amaçla kullanılamaz. Ayrıntı: [data/LICENSES.md](data/LICENSES.md).
 - Pakete bilerek alınmayanların listesi [README.md](README.md) içindedir.
 
+Soru ve hata bildirimi için: 20231101071@ogr.msgsu.edu.tr ya da bu depoda bir "issue" açın.
+
 Öteki belgeler İngilizcedir: [kullanım](docs/USER_GUIDE.md), [yöntem](docs/METHOD.md), [ham veri](docs/RAW_DATA.md).

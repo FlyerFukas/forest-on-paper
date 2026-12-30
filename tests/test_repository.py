@@ -12,6 +12,7 @@ FORBIDDEN = {
     "secret": r"(?i)(?:api[_-]?key|password|secret|token)\s*[=:]\s*['\"][^'\"]{8,}|BEGIN [A-Z ]*PRIVATE KEY|ghp_\w{20,}",
     "IP address": r"\b(?!127\.0\.0\.1)(?:\d{1,3}\.){3}\d{1,3}\b",
 }
+SUPPORT = "20231101071@ogr.msgsu.edu.tr"  # the only address allowed, given in the README
 TEXT = {".py", ".md", ".txt", ".js", ".html", ".css", ".csv", ".toml", ".cff", ".geojson", ".yml"}
 
 
@@ -25,7 +26,7 @@ def test_no_personal_or_secret_content(root):
         path = root / name
         assert path.stat().st_size < 50_000_000, path
         if path.suffix in TEXT and path.name != "test_repository.py":
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8").replace(SUPPORT, "")
             for what, pattern in FORBIDDEN.items():
                 found = re.search(pattern, text)
                 assert not found, f"{what} in {name}: {found[0] if found else ''}"

@@ -136,6 +136,10 @@ Tested on Windows 11 with Python 3.14 (NumPy 2.6, pandas 3.1) and Python 3.11 (N
 
 [data/LICENSES.md](data/LICENSES.md) lists the terms file by file and source by source.
 
+## Support
+
+Questions and error reports: 20231101071@ogr.msgsu.edu.tr, or open an issue in this repository.
+
 ## How to cite
 
 See [CITATION.cff](CITATION.cff).
