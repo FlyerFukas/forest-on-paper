@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from wildfire_priority.cli import main
+from forest_on_paper.cli import main
 
 arguments = sys.argv[1:] or ["run", "--out", str(ROOT / "results")]
 raise SystemExit(main(["--root", str(ROOT), *arguments]))

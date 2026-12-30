@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from wildfire_priority import borders, map_data
-from wildfire_priority.config import WITHHELD
+from forest_on_paper import borders, map_data
+from forest_on_paper.config import WITHHELD
 
 
 @pytest.fixture(scope="module")
@@ -32,6 +32,7 @@ def test_every_value_comes_from_the_tables(root, page):
             assert np.array_equal(np.array(values, float), column, equal_nan=True)
             seen += 1
     assert seen == wide.shape[1]
+    assert len(page["layers"]) == 56
 
 
 def test_layers_agree_with_the_region_tables(page, data, results):

@@ -1,0 +1,8 @@
+index_id,label,question,note,method,limits
+forest,Forest index,"Where is forest large, loss and fire low, and the surroundings quiet?",Burned area also includes shrub and grassland fires outside the forest.,topsis,world
+green,Green index,"Where is there a lot of forest, grassland and protected land, and little building?","Parks are not included at the start, because many parks in Turkey are not drawn on OpenStreetMap. You can add them.",topsis,study
+farming,Farming index,"Where are rain, soil moisture and water better suited to farming?","Soil type, slope, irrigation, greenhouses and orchards are not in this index. It is not enough on its own for choosing land.",topsis,world
+heat_drought,Heat and drought index,"Where are summers hot, the air dry and rain scarce?",,topsis,world
+water_stress,Water stress index,"Where is water scarce and polluted, rain low and the years dry?",Water scarcity is calculated by computer models. The nitrogen score uses computer estimates as well as measurements.,topsis,world
+fire,Fire index,"Where do fire, favourable weather, vegetation and people come together?","This is not a fire forecast and not the layer ""Priority"". That layer draws the weights 2,000 times; this index has a single set.",multiply,own
+human_pressure,Human pressure index,Where is the human footprint largest?,,topsis,world

@@ -10,13 +10,19 @@ The terms were read on the providers' own pages on 30 December 2026, except wher
 |---|---|
 | `processed/osm_green.csv`, `map/layers_osm.csv`, `reference/decision_matrix.csv`, `reference/priority.csv` | **Open Database License (ODbL) 1.0**. They contain or derive from OpenStreetMap data. © OpenStreetMap contributors. |
 | `processed/` (other files), `map/layers.csv`, `map/layer_catalog.csv`, `reference/weather_measures.csv` | Creative Commons Attribution 4.0 (CC BY 4.0) for our own work, together with the attributions of the sources below. |
+| `reference/indices.csv` | The column `green` and the column `fire` derive from OpenStreetMap: ODbL 1.0. The others: CC BY 4.0 with the attributions below. |
+| `map/indices.csv`, `map/index_weights.csv`, `map/index_limits.csv` | CC BY 4.0. |
 | `literature/` | Published weights, with the DOI of each study. |
 | `../map/data.js` | A collection of the layers above for the map. Each part keeps its own terms: the OpenStreetMap layers are ODbL. |
 | `../docs/map.png` | Picture of the map. © EuroGeographics for the administrative boundaries, © OpenStreetMap contributors. |
 
+## Official records
+
+`forest-on-paper records` reads tables that you download from the Turkish General Directorate of Forestry or from another authority. They are not part of this repository, because no terms of reuse were found on the pages of the authority. The files made from them, `results/record_and_satellite.csv` and `map/records.js`, contain official numbers and stay on your computer.
+
 ## Region borders
 
-The borders are not part of this repository. `wildfire-priority borders` downloads them from Eurostat GISCO to your computer as `map/borders.js`. For that file the [GISCO terms](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) apply to you:
+The borders are not part of this repository. `forest-on-paper borders` downloads them from Eurostat GISCO to your computer as `map/borders.js`. For that file the [GISCO terms](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) apply to you:
 
 - no commercial use; for that, ask EuroGeographics for a licence,
 - the notice "© EuroGeographics for the administrative boundaries" has to be visible in the legend of the map and in every publication,
@@ -39,6 +45,9 @@ The borders are not part of this repository. `wildfire-priority borders` downloa
 | GHS-POP and GHS-SMOD R2023A | CC BY 4.0 (read 21 December 2026) | Pesaresi et al. 2024, [10.1080/17538947.2024.2390454](https://doi.org/10.1080/17538947.2024.2390454); GHS-POP: [10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE](https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE) |
 | ESA WorldCover 2021 | CC BY 4.0 (as quoted in the [Earth Engine catalogue](https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200)) | © ESA WorldCover project 2021, contains modified Copernicus Sentinel data processed by the ESA WorldCover consortium. [10.5281/zenodo.7254221](https://doi.org/10.5281/zenodo.7254221) |
 | Google Dynamic World | CC BY 4.0 | This dataset is produced for the Dynamic World Project by Google in partnership with National Geographic Society and the World Resources Institute. |
+| SBTN State of Nature water layers, version 2 | CC BY 4.0 ([Zenodo record](https://zenodo.org/records/12702261)) | Camargo et al. 2024, State of Nature layers for Water Availability and Water Pollution, [10.5281/zenodo.12702261](https://doi.org/10.5281/zenodo.12702261). Changed: averaged over regions. |
+| Global Dam Watch 1.0 | CC BY 4.0 ([technical documentation](https://www.globaldamwatch.org/database)); the authors ask not to pass on the database as a whole, and it is not included here | Lehner et al. 2024, [10.6084/m9.figshare.25988293](https://doi.org/10.6084/m9.figshare.25988293). Changed: reservoir volume summed per region. |
+| DynQual, scenarios 2005-2100 | CC BY 4.0 ([Zenodo record](https://zenodo.org/records/14677665)) | Jones et al. 2023, [10.5281/zenodo.14677665](https://doi.org/10.5281/zenodo.14677665). Changed: change of river flow per region, middle of five models. |
 | OpenStreetMap, Geofabrik extract of 10 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) |
 | GISCO NUTS 2024 (used for the calculation, not included) | Not for commercial purposes, not transferable, source to be acknowledged ([GISCO statistical units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units)) | © EuroGeographics for the administrative boundaries. Turkey: based on information from TurkStat. |
 

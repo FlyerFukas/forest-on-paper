@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import __version__, borders, criteria, map_data, priority, tables, weather, weights
+from . import __version__, borders, criteria, indices, map_data, priority, records, tables, weather, weights
 from .config import DEFINITE, DRAWS, PROBABLE, SEED, WITHHELD, find_root
 
 
@@ -28,6 +28,8 @@ def compute(root):
         "effective_shares": priority.effective_shares(matrix, fixed),
         "weather_effect": weather.main_effect(data),
         "weather_measures": weather.single_measures(data),
+        "indices": indices.scores(root),
+        "layers": len(indices.load_layers(root)[0]),
     }
 
 
@@ -54,6 +56,9 @@ def compare(root, results):
         add(column, new[column].astype(float), old[column], allowed)
     if not (new["class"].fillna("") == old["class"].fillna("")).all():
         rows.append(("class", 1.0, 0.0))
+    old = pd.read_csv(folder / "indices.csv", index_col="region_id")
+    for column in old:  # the reference has no green index for Turkey, see data/README.md
+        add(f"{column} index", results["indices"][column].where(old[column].notna()), old[column], 1e-9)
     old = pd.read_csv(folder / "weather_measures.csv", index_col="measure")
     new = results["weather_measures"].set_index("measure")
     for column in ("times", "low", "high", "permutation_p"):
@@ -71,6 +76,7 @@ def summary(results):
     effect = results["weather_effect"].iloc[0]
     by_country = ranking[chosen].country.value_counts()
     lines = [
+        f"Map layers: {results['layers']}, ready-made indices: {results['indices'].shape[1]}",
         f"Study regions: {len(results['tables']['regions'])}, ranked: {len(ranking)}",
         (
             f"Priority regions (probability of {PROBABLE} or more): {chosen.sum()}, "
@@ -110,6 +116,7 @@ def run(root, out):
     save(results["decision_matrix"], "decision_matrix.csv")
     save(priority.publish(results["ranking"]).round(6), "priority.csv")
     save(results["fixed_weights"].rename("weight").rename_axis("group"), "fixed_weights.csv")
+    save(results["indices"], "indices.csv")
     save(results["weather_effect"].round(5), "weather_effect.csv", index=False)
     save(results["weather_measures"].round(5), "weather_measures.csv", index=False)
     text = summary(results)
@@ -126,7 +133,7 @@ def run(root, out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="wildfire-priority", description=__doc__)
+    parser = argparse.ArgumentParser(prog="forest-on-paper", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--root", help="repository folder, if you run the command elsewhere")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -134,6 +141,11 @@ def main(argv=None):
     step.add_argument("--out", default="results", help="folder for the tables (default: results)")
     step = commands.add_parser("borders", help="download the region borders for the map from Eurostat GISCO")
     step.add_argument("--file", type=Path, help="use this file, downloaded by hand, instead of the network")
+    step = commands.add_parser("records", help="compare official records with satellites and add them to the map")
+    source = step.add_mutually_exclusive_group(required=True)
+    source.add_argument("--ogm", type=Path, help="folder with the unpacked yearly statistics of the Turkish forest service")
+    source.add_argument("--csv", type=Path, help="CSV file with region_id, year, forest_ha, burned_ha")
+    step.add_argument("--out", type=Path, default=Path("results"), help="folder for the table (default: results)")
     commands.add_parser("map", help="write map/data.js from the tables in data/")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # region names need UTF-8, also on older Windows consoles
@@ -151,5 +163,14 @@ def main(argv=None):
                   f"  {borders.URL}\nand pass it with --file.")
             return 1
         print(f"{target} written. Open map/index.html in a browser.\n{borders.NOTICE}. Non-commercial use only.")
+        return 0
+    if args.command == "records":
+        official = records.read_ogm(args.ogm) if args.ogm else records.read_csv(args.csv)
+        table, yearly = records.compare(root, official)
+        args.out.mkdir(parents=True, exist_ok=True)
+        table.round(4).to_csv(args.out / "record_and_satellite.csv", lineterminator="\n")
+        print(records.summary(table))
+        print(f"\n{args.out / 'record_and_satellite.csv'} and {records.write_map(root, table, yearly)} written.\n"
+              "Both contain official numbers whose terms of reuse are not known. Do not pass them on.")
         return 0
     return 0 if run(root, Path(args.out)) else 1

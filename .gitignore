@@ -8,7 +8,10 @@ dist/
 results/
 rebuilt/
 raw/
-!src/wildfire_priority/raw/
+!src/forest_on_paper/raw/
 # Eurostat GISCO borders: every user downloads them, they must not be passed on
 map/borders.js
+# Official records passed by the user: terms of reuse not known
+map/records.js
 *.geojson
+.ruff_cache/

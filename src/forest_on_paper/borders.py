@@ -22,7 +22,7 @@ UNIT = 100  # metres per drawing unit
 
 def download(url=URL):
     """Text of the official NUTS 2024 level 3 file, 1:10 million, EPSG:3035 (about 2 MB)."""
-    request = urllib.request.Request(url, headers={"User-Agent": "wildfire-priority"})
+    request = urllib.request.Request(url, headers={"User-Agent": "forest-on-paper"})
     with urllib.request.urlopen(request, timeout=120) as answer:
         return answer.read().decode("utf-8")
 

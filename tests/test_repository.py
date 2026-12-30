@@ -22,6 +22,7 @@ def test_no_personal_or_secret_content(root):
     listed = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True)
     names = listed.stdout.split("\n")[:-1]
     assert not [n for n in names if n.endswith((".geojson", ".gpkg", ".shp")) or n == "map/borders.js"], "borders"
+    assert "map/records.js" not in names, "official records"
     for name in names:
         path = root / name
         assert path.stat().st_size < 50_000_000, path

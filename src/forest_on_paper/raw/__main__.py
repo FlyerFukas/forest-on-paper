@@ -1,4 +1,4 @@
-"""Rebuild one region table: python -m wildfire_priority.raw STEP --raw FOLDER --out FOLDER"""
+"""Rebuild one region table: python -m forest_on_paper.raw STEP --raw FOLDER --out FOLDER"""
 
 import argparse
 from pathlib import Path
@@ -10,12 +10,12 @@ from . import regions
 
 STEPS = [
     "download-weather", "fire-weather", "effis", "modis-burned", "burned-area",
-    "tree-cover-loss", "weather", "forest-grassland", "forest-population", "osm-green",
+    "tree-cover-loss", "weather", "forest-grassland", "forest-population", "osm-green", "water",
 ]
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="python -m wildfire_priority.raw", description=__doc__)
+    parser = argparse.ArgumentParser(prog="python -m forest_on_paper.raw", description=__doc__)
     parser.add_argument("step", choices=STEPS)
     parser.add_argument("--raw", required=True, help="folder with the source files (docs/RAW_DATA.md)")
     parser.add_argument("--out", default="rebuilt", help="folder for the new table (default: rebuilt)")
@@ -72,6 +72,12 @@ def main():
         from . import population
 
         save(population.build(args.raw, ids), "forest_population.csv")
+    elif args.step == "water":
+        from . import water
+
+        area = pd.read_csv(root / "data/processed/regions.csv").set_index("region_id").area_km2.loc[ids]
+        density = pd.read_csv(root / "data/map/layers.csv", index_col="region_id").population_density__2020.loc[ids]
+        save(water.build(args.raw, ids, density * area), "water.csv")
     elif args.step == "osm-green":
         from . import osm_green
 

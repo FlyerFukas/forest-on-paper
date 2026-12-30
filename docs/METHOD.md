@@ -2,6 +2,13 @@
 
 What the program computes, step by step. Comments in the code refer to the equation numbers on this page.
 
+- Sections 1 to 4: wildfire priority
+- Section 5: fire weather model
+- Section 6: indices
+- Section 7: record and satellite
+
+How each map layer was made is written in the map ("How was this computed?") and in `data/map/layer_catalog.csv`.
+
 ## 1. Six criteria (`criteria.py`)
 
 | Group | Criterion | Definition | Unit |
@@ -62,6 +69,28 @@ The same criteria and weight draws go through TOPSIS: vector normalisation, dist
 Y is burned natural land in km2, alpha the fixed effect of the region, and x the deviation of the weather from the region's mean in standard deviations within regions. The model is estimated by Poisson pseudo-maximum likelihood ([Santos Silva and Tenreyro 2006](https://doi.org/10.1162/rest.88.4.641)) with the region effects conditioned out. Standard errors are clustered by country. The p value comes from 999 random orders of the years, applied to all regions together.
 
 `main_effect` returns the effect with five variants: two shorter periods, one without the two largest fire years, one with year fixed effects and errors clustered by country and year, and one with equal weight for every region. `left_out_year` is the fall in the Poisson deviance when each year is predicted from the others. `single_measures` repeats the model for ten weather measures, one at a time.
+
+## 6. Indices (`indices.py`, in the browser `map/score.js`)
+
+Every layer is scaled to 0-1 between two limits and cut off outside them. If a high value is bad, the scale is turned around. Layers in which a few regions are hundreds of times larger than the rest are scaled as log10(1 + x). A layer with several years enters with its mean.
+
+| Index | Layers and starting weights (minus: a high value lowers the score) |
+|---|---|
+| Forest | forest area 21, forest loss -20, burned area (MODIS) -21, dryness -19, people near forest -19 |
+| Green | forest area (Copernicus) 21, grassland (Copernicus) 19, protected area 20, change in tree cover 21, built-up land -19 |
+| Farming | cropland 30, precipitation 13, soil moisture 12, long drought -16, water scarcity -16, highest temperature -13 |
+| Heat and drought | summer temperature 29, humidity -17, precipitation -17, dryness 20, long drought 17 |
+| Water stress | water scarcity 26, nitrogen pollution 31, precipitation -18, long drought 25 |
+| Fire | burned area 18, fire weather 11, dryness 11, forest loss 14, green area 14, people near forest 32 |
+| Human pressure | population density 17, built-up land 18, urban population 33, nitrogen pollution 32 |
+
+The fire index multiplies (weighted geometric mean) with the literature weights of section 3, between the smallest and largest value of the regions with enough forest. The other six use TOPSIS: the distance to the worst case divided by the sum of the distances to the worst and the best case. Their starting weights come from CRITIC ([Diakoulaki et al. 1995](https://doi.org/10.1016/0305-0548(94)00059-H)), which gives more weight to layers that vary more and repeat the others less.
+
+Limits: the green index uses the 5th and 95th percentile of the regions of the EU and Turkey. Forest, farming, heat and drought, water stress and human pressure use the same percentiles of the regions of the whole world, so that a score means the same on every continent. These world limits and the CRITIC weights are given as numbers in `data/map/`; they cannot be computed from the tables of this repository.
+
+## 7. Record and satellite (`records.py`)
+
+Forest: official forest area of 2020 and forest area of the JRC map of 2020, both divided by the same region area. The difference is given in percentage points. Fire: officially recorded burned area and the mean of EFFIS and MODIS, summed over the years in which the record has a value. A region is marked if the satellites show at least 10 km2 and more than three times the record. Rank correlations give tied regions their average rank.
 
 ## Keep in mind
 

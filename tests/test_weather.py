@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from wildfire_priority import weather
+from forest_on_paper import weather
 
 
 def test_two_years_have_a_closed_form():

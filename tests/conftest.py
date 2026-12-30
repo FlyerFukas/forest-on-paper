@@ -6,7 +6,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from wildfire_priority import cli, tables
+from forest_on_paper import cli, tables
 
 
 @pytest.fixture(scope="session")

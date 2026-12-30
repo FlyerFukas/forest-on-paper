@@ -17,6 +17,9 @@ Put the files in one folder, for example `raw/`:
 | `hrl/forest_10m/2018`, `hrl/forest_10m/2024` | Forest Type 10 m tiles, EPSG:3035 | [Copernicus Data Space](https://dataspace.copernicus.eu/), collection `clms_vlcc_forest-type_europe_10m_3yearly_v1` | free |
 | `hrl/grassland_10m/2024` | Grassland 10 m tiles | same, `clms_vlcc_grassland_europe_10m_yearly_v1` | free |
 | `hrl/forest_100m/2024` | Forest Type 100 m tiles | same, `clms_vlcc_forest-type_europe_100m_3yearly_v1` | free |
+| `water/` | `sbtn_son_water_v2_adm1_shp.zip` | [SBTN water layers, version 2](https://zenodo.org/records/12702261) | no |
+| `water/GDW_v1_0_shp/` | unpacked `GDW_v1_0_shp.zip` | [Global Dam Watch 1.0](https://doi.org/10.6084/m9.figshare.25988293) | no |
+| `water/dynqual/MODEL/` | `discharge_*_ssp370_2005_2020.nc` and `discharge_*_ssp370_2041_2060.nc` (yearly mean) for each of the five models | [DynQual scenarios](https://zenodo.org/records/14677665) | no |
 | `ghsl/` | `GHS_POP_E2020_GLOBE_R2023A_54009_1000_V1_0.tif` | [GHSL](https://human-settlement.emergency.copernicus.eu/download.php?ds=pop) | no |
 
 MODIS burned area, tree cover loss and ERA5-Land are summed on Google Earth Engine, so no raster is downloaded. This needs an [Earth Engine](https://earthengine.google.com/) account and the name of your own cloud project. OpenStreetMap comes from [Geofabrik](https://download.geofabrik.de/); the included tables use the Europe file of 10 December 2026.
@@ -26,7 +29,7 @@ Accounts and keys stay on your computer, in the files the providers describe (fo
 ## Steps
 
 ```
-python -m wildfire_priority.raw STEP --raw raw --out rebuilt
+python -m forest_on_paper.raw STEP --raw raw --out rebuilt
 ```
 
 | Step | Makes | Notes |
@@ -40,6 +43,7 @@ python -m wildfire_priority.raw STEP --raw raw --out rebuilt
 | `weather` | `weather_era5_land_yearly.csv` | `--project` needed; the ERA5-Land columns of `weather_yearly.csv` |
 | `forest-grassland` | `forest_grassland.csv` | reads about 2,700 tiles |
 | `forest-population` | `forest_population.csv` | |
+| `water` | `water.csv` | the four water layers before rounding |
 | `osm-green` | `osm_green_XX.csv` | one country: `--country XX --input FILE` |
 
 For `osm-green`, prepare the input with [osmium-tool](https://osmcode.org/osmium-tool/):
@@ -61,8 +65,9 @@ On 30 December 2026 the steps were run on the source files of the included table
 | `forest-population` | all 1,241 regions | 0 |
 | `forest-grassland` | 6 regions in Portugal, Turkey, Malta and Cyprus | below 0.00000001 |
 | `modis-burned`, `tree-cover-loss`, `weather` | 4 regions, all years | 0 |
+| `water` | all 1,241 regions | no difference above rounding, except scarcity in Cyprus (0.03 points) and river flow in one Croatian region, HR025 (0.7 percentage points): the borders of neighbouring countries were drawn slightly differently |
 | `osm-green` | a small made-up example (`tests/test_raw.py`) | not run on the full OpenStreetMap file |
 
-SPEI-12, the pressure anomaly and the map layers outside the ranking have no rebuild step here. Their sources are in `data/map/layer_catalog.csv`.
+SPEI-12, the pressure anomaly and the map layers on land cover, population, active fires and forest type have no rebuild step here. Their sources are in `data/map/layer_catalog.csv`.
 
 A new version of a source, above all of OpenStreetMap, gives slightly different values.

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from wildfire_priority import criteria, tables
+from forest_on_paper import criteria, tables
 
 
 def test_region_counts(root, data):

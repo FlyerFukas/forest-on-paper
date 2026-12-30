@@ -10,7 +10,7 @@ pytest.importorskip("rasterio")
 pytest.importorskip("pyogrio")
 from shapely.geometry import box
 
-from wildfire_priority.raw import effis, grids, osm_green, population
+from forest_on_paper.raw import effis, grids, osm_green, population, water
 
 
 def test_overlap_mean_uses_the_shared_area():
@@ -56,3 +56,17 @@ def test_mapped_green_counts_overlaps_once(tmp_path):
     assert row.osm_parks_pct == pytest.approx(25, abs=0.1)
     assert row.osm_green_without_protected_pct == pytest.approx(37.5, abs=0.1)
     assert row.osm_green_pct == pytest.approx(50, abs=0.1)
+
+
+def test_weighted_median_per_region():
+    region = np.array([0, 0, 0, 2, 2])
+    value = np.array([5.0, 1.0, 9.0, 4.0, 8.0])
+    weight = np.array([1.0, 1.0, 3.0, 2.0, 1.0])
+    median = water._weighted_median(region, value, weight, 3)
+    assert median[[0, 2]].tolist() == [9, 4] and np.isnan(median[1])
+
+
+def test_small_region_is_painted():
+    shapes = gpd.GeoDataFrame(geometry=[box(10, 40, 12, 42), box(20.001, 45.001, 20.002, 45.002)], crs=4326)
+    label = water.paint(shapes, ["A", "B"])
+    assert (label == 1).sum() == 120 * 120 and (label == 2).sum() == 1

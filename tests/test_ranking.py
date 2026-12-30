@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from wildfire_priority import cli, priority, topsis, weights
-from wildfire_priority.config import CRITERIA, GROUPS, WITHHELD
+from forest_on_paper import cli, priority, topsis, weights
+from forest_on_paper.config import CRITERIA, GROUPS, WITHHELD
 
 
 def test_ahp_on_a_consistent_matrix():

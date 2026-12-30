@@ -2,6 +2,8 @@
 (() => {
   "use strict";
   const D = window.MAP_DATA;
+  const RECORDS = window.MAP_RECORDS || null; // map/records.js, made from official tables of the user
+  if (RECORDS) D.layers = [...D.layers.filter((l) => l.group !== "Priority"), ...RECORDS.layers, ...D.layers.filter((l) => l.group === "Priority")];
   const $ = (id) => document.getElementById(id);
   const make = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -18,6 +20,7 @@
   const POSITION = Object.fromEntries(REGIONS.map((r, i) => [r.id, i]));
   const WITHHELD = new Set(D.withheld.ids.map((id) => POSITION[id]));
   const WITHHELD_TEXT = "Result withheld: the official fire record and the satellites disagree in this province.";
+  const PRESETS = Object.fromEntries(D.indices.map((index) => [index.id, index]));
   const NO_COLOR = "#d3d7d5", ZERO_COLOR = "#fffdf5";
   const INDEX_COLORS = ["#fdeccb", "#f7c37c", "#e98a45", "#bf4a1f", "#741a0c"];
   const METHODS = {
@@ -27,8 +30,8 @@
   };
 
   const state = {
-    mode: "layers", layer: "priority", period: null, selected: null,
-    preset: "fire", method: "multiply", parts: [], stable: null,
+    mode: "layers", layer: "forest_area", period: null, selected: null,
+    preset: "forest", method: "topsis", parts: [], stable: null,
   };
 
   // ---------- numbers ----------
@@ -41,13 +44,13 @@
     : unit.startsWith("%") ? show(v) + unit : unit === "index" ? show(v) : `${show(v)} ${unit}`;
 
   function indexResult() {
-    const fire = state.preset === "fire";
+    const preset = PRESETS[state.preset];
     const columns = state.parts.map((part) => {
-      const layer = LAYERS[part.id], range = fire && D.fireIndex.limits[part.id] || layer.index.limits;
+      const layer = LAYERS[part.id], range = part.limits || layer.index.limits;
       return Score.scale(Score.mainValue(layer.values, layer.index.average), range, layer.index.log, part.direction);
     });
     const usesFire = state.parts.some((part) => part.weight > 0 && LAYERS[part.id].group === "Fire");
-    const allowed = REGIONS.map((_, i) => (!fire || D.fireIndex.allowed[i] === 1) && !(usesFire && WITHHELD.has(i)));
+    const allowed = REGIONS.map((_, i) => (!preset || !preset.allowed || preset.allowed[i] === 1) && !(usesFire && WITHHELD.has(i)));
     const weights = state.parts.map((part) => part.weight);
     const scores = Score.combine(columns, weights, state.method);
     allowed.forEach((ok, i) => { if (!ok) scores[i] = NaN; });
@@ -61,10 +64,8 @@
       return {
         values: Array.from(result.scores, (s) => (Number.isNaN(s) ? null : Math.round(s * 100) / 100)),
         breaks, colors: INDEX_COLORS, unit: "points", zero: state.method === "multiply", result,
-        title: state.preset === "fire" ? "Fire index" : "Your own index",
-        text: state.preset === "fire"
-          ? "Where do fire, favourable weather, vegetation and people come together? Darker regions score higher."
-          : "Your layers and weights. Darker regions score higher.",
+        title: PRESETS[state.preset] ? PRESETS[state.preset].label : "Your own index",
+        text: `${PRESETS[state.preset] ? PRESETS[state.preset].question : "Your layers and weights."} Darker regions score higher.`,
       };
     }
     const layer = LAYERS[state.layer];
@@ -162,7 +163,7 @@
     drawHow();
     if (!$("table").hidden) drawTable();
     drawRegion();
-    history.replaceState(null, "", state.mode === "index" ? "#index" : `#${state.layer}/${state.period}`);
+    history.replaceState(null, "", state.mode === "index" ? `#index/${state.preset}` : `#${state.layer}/${state.period}`);
   }
 
   function drawLegend() {
@@ -191,8 +192,14 @@
       if (layer.group === "Priority") lines.push(`${D.withheld.ids.map((id) => REGIONS[POSITION[id]].name).join(" and ")}: ${WITHHELD_TEXT}`);
     } else {
       lines.push("Each layer is scaled to 0-1 between two limits and then combined with your weights. The result is multiplied by 100.");
-      if (state.preset === "fire") lines.push("The fire index uses the smallest and largest value as limits and leaves out regions with less than 5 % or 50 km2 of forest. Its single set of weights comes from published studies. The priority layer draws the weights 2,000 times instead.");
-      else lines.push("The limits are the 5th and the 95th percentile of the 1,241 regions. Values outside get 0 or 1.");
+      const preset = PRESETS[state.preset], kind = preset ? preset.scale : "study";
+      lines.push({
+        own: "The limits are the smallest and the largest value. Regions with less than 5 % or 50 km2 of forest are left out. The starting weights come from published studies.",
+        world: "The limits are the 5th and the 95th percentile of the regions of the whole world. Values outside get 0 or 1. The starting weights come from the CRITIC method, which gives more weight to layers that vary more and repeat the others less.",
+        study: preset ? "The limits are the 5th and the 95th percentile of the regions of the EU and Turkey. Values outside get 0 or 1. The starting weights come from the CRITIC method, which gives more weight to layers that vary more and repeat the others less."
+          : "The limits are the 5th and the 95th percentile of the regions of the EU and Turkey. Values outside get 0 or 1.",
+      }[kind]);
+      if (preset && preset.note) lines.push(preset.note);
       if (current.result.usesFire) lines.push(`${[...WITHHELD].map((i) => REGIONS[i].name).join(" and ")}: ${WITHHELD_TEXT}`);
     }
     $("how").replaceChildren(...lines.map((text) => make("p", { textContent: text })));
@@ -202,8 +209,7 @@
   function drawLayerList() {
     const groups = new Map();
     D.layers.forEach((layer) => groups.set(layer.group, [...(groups.get(layer.group) || []), layer]));
-    const order = ["Priority", ...[...groups.keys()].filter((g) => g !== "Priority")];
-    $("layer-list").replaceChildren(...order.map((group) => {
+    $("layer-list").replaceChildren(...[...groups.keys()].map((group) => {
       const fold = make("details", { open: group === LAYERS[state.layer].group }, make("summary", { textContent: group }));
       groups.get(group).forEach((layer) => {
         const button = make("button", { type: "button", textContent: layer.label });
@@ -213,6 +219,11 @@
       });
       return fold;
     }));
+    if (!RECORDS) {
+      $("layer-list").append(make("details", {}, make("summary", { textContent: "Record and satellite" }),
+        make("p", { className: "small", textContent: "Forest and burned area on paper against the view from space, for the 81 provinces of Turkey or your own table. The official tables are not in the repository. Download them and run:" }),
+        make("pre", { className: "small", textContent: "forest-on-paper records --ogm FOLDER" })));
+    }
   }
   function chooseLayer(id, period) {
     const names = periodsOf(LAYERS[id]);
@@ -228,11 +239,14 @@
   }
 
   // ---------- index ----------
-  const presetParts = () => state.preset === "fire"
-    ? Object.entries(D.fireIndex.weights).map(([id, weight]) => ({ id, weight, direction: 1 }))
+  const presetParts = () => PRESETS[state.preset]
+    ? PRESETS[state.preset].parts.map((part) => ({ ...part }))
     : [["forest_area", 40, 1], ["fire_weather", 35, -1], ["green_area", 25, 1]].map(([id, weight, direction]) => ({ id, weight, direction }));
 
+  const presetMethod = () => (PRESETS[state.preset] ? PRESETS[state.preset].method : "topsis");
+
   function drawIndexPanel() {
+    $("preset").value = state.preset;
     $("method").value = state.method;
     $("method-text").textContent = METHODS[state.method];
     const total = state.parts.reduce((sum, part) => sum + part.weight, 0);
@@ -371,10 +385,10 @@
   $("period").addEventListener("input", () => chooseLayer(state.layer, periodsOf(LAYERS[state.layer])[+$("period").value]));
   $("mode-layers").addEventListener("click", () => setMode("layers"));
   $("mode-index").addEventListener("click", () => setMode("index"));
-  $("preset").addEventListener("change", () => { state.preset = $("preset").value; state.method = state.preset === "fire" ? "multiply" : "topsis"; state.parts = presetParts(); changed(); });
+  $("preset").addEventListener("change", () => { state.preset = $("preset").value; state.method = presetMethod(); state.parts = presetParts(); changed(); });
   $("method").addEventListener("change", () => { state.method = $("method").value; changed(); });
   $("add-layer").addEventListener("change", () => { const id = $("add-layer").value; if (id) { state.parts.push({ id, weight: 20, direction: 1 }); changed(); } });
-  $("reset").addEventListener("click", () => { state.method = state.preset === "fire" ? "multiply" : "topsis"; state.parts = presetParts(); changed(); });
+  $("reset").addEventListener("click", () => { state.method = presetMethod(); state.parts = presetParts(); changed(); });
   $("stability").addEventListener("click", () => {
     const { columns, weights, allowed, scores } = indexResult();
     if (!weights.some((w) => w > 0)) return;
@@ -402,10 +416,15 @@
     if (i >= 0) select(i, true);
   });
 
+  $("preset").append(...D.indices.map((index) => make("option", { value: index.id, textContent: index.label })), make("option", { value: "own", textContent: "Your own index" }));
   drawMap();
   const [wanted, period] = location.hash.slice(1).split("/");
   if (LAYERS[wanted]) state.layer = wanted;
   drawLayerList();
   chooseLayer(state.layer, period);
-  if (wanted === "index") setMode("index");
+  if (wanted === "index") {
+    if (PRESETS[period] || period === "own") state.preset = period;
+    state.method = presetMethod();
+    setMode("index");
+  }
 })();
