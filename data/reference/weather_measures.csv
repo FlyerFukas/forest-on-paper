@@ -1,0 +1,11 @@
+measure,times,low,high,permutation_p
+Fire weather (FWI),1.60232,1.29322,1.9853,0.003
+Maximum temperature,1.95669,1.61461,2.37125,0.002
+Relative humidity,0.47044,0.34795,0.63605,0.002
+Wind,0.84373,0.57491,1.23823,0.117
+Summer drought (SPEI-3),0.54391,0.42689,0.693,0.002
+Yearly drought (SPEI-12),0.74661,0.55783,0.99927,0.192
+Pressure anomaly,1.5669,1.18989,2.06338,0.05
+Mean summer temperature,1.50747,1.19672,1.89891,0.003
+Yearly precipitation,1.04202,0.77432,1.40226,0.718
+Soil moisture,0.47791,0.31747,0.71944,0.004

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Wildfire Priority: ranking the NUTS-3 regions of the European Union and Turkey under uncertain weights"
+type: software
+version: 1.0.0
+license: GPL-3.0-only
+authors:
+  - name: "Wildfire Priority authors"

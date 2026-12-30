@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wildfire priority of EU and Turkish regions: map and index builder</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#table-button">Skip to the table</a>
+<header>
+  <h1>Wildfire priority map</h1>
+  <p>1,241 NUTS-3 regions: the European Union and the 81 provinces of Turkey</p>
+  <div class="search">
+    <label for="search">Find a region</label>
+    <input id="search" list="region-names" autocomplete="off" placeholder="Name or code">
+    <datalist id="region-names"></datalist>
+  </div>
+</header>
+<main>
+  <section class="side" aria-label="What the map shows">
+    <div class="tabs" role="group" aria-label="Mode">
+      <button id="mode-layers" type="button" aria-pressed="true">Layers</button>
+      <button id="mode-index" type="button" aria-pressed="false">Build an index</button>
+    </div>
+    <div id="layer-list"></div>
+    <div id="index-panel" hidden>
+      <div class="field">
+        <label for="preset">Start from</label>
+        <select id="preset">
+          <option value="fire">Fire index</option>
+          <option value="own">Your own index</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="method">Combine by</label>
+        <select id="method">
+          <option value="multiply">Multiplying (geometric mean)</option>
+          <option value="topsis">TOPSIS (distance to best and worst)</option>
+          <option value="mean">Weighted mean</option>
+        </select>
+      </div>
+      <p id="method-text" class="small"></p>
+      <ul id="parts"></ul>
+      <div class="field">
+        <label for="add-layer">Add a layer</label>
+        <select id="add-layer"></select>
+      </div>
+      <div class="row">
+        <button id="reset" type="button">Reset</button>
+        <button id="stability" type="button">Test the weights</button>
+      </div>
+      <p id="index-note" class="small"></p>
+    </div>
+  </section>
+  <section class="center" aria-label="Map">
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <div class="frame" id="frame">
+      <svg id="map" role="img" aria-labelledby="title text"></svg>
+      <div id="no-borders" hidden>
+        <h3>The region borders are not here yet</h3>
+        <p>They come from Eurostat GISCO, whose terms do not include passing them on. Download them once with this command in the repository folder, then reload the page:</p>
+        <pre>wildfire-priority borders</pre>
+        <p>Without the package installed: <code>python examples/run_example.py borders</code></p>
+        <p>Layers, search, table, CSV download and the index builder already work without them.</p>
+      </div>
+      <div class="zoom">
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+        <button id="zoom-reset" type="button">Whole map</button>
+      </div>
+      <p class="credit">© EuroGeographics for the administrative boundaries. © OpenStreetMap contributors</p>
+      <div id="tip" hidden></div>
+    </div>
+    <div class="under">
+      <ul id="legend" aria-label="Legend"></ul>
+      <div id="period-box">
+        <label for="period">Period: <output id="period-name"></output></label>
+        <input id="period" type="range" min="0" step="1">
+      </div>
+    </div>
+    <div class="row">
+      <button id="table-button" type="button" aria-expanded="false">Show as a table</button>
+      <button id="download" type="button">Download CSV</button>
+    </div>
+    <div id="table" tabindex="0" role="region" aria-label="Values of all regions" hidden></div>
+    <details><summary>How was this computed?</summary><div id="how"></div></details>
+  </section>
+  <aside id="region" aria-live="polite"><h2>Region</h2><p>Click a region or search for one to see its values.</p></aside>
+</main>
+<footer>
+  <p>Boundaries: © EuroGeographics for the administrative boundaries, Eurostat GISCO NUTS 2024, non-commercial use only. Boundaries on the map do not imply a political opinion.
+  Data: EFFIS and Copernicus Emergency Management Service, Copernicus Climate Change Service, Copernicus Land Monitoring Service, NASA MODIS and FIRMS, Hansen/UMD/Google/USGS/NASA, JRC, ESA WorldCover, Google Dynamic World, GHSL and © OpenStreetMap contributors (ODbL). Terms: data/LICENSES.md.</p>
+</footer>
+<!-- borders.js is not in the repository. "wildfire-priority borders" downloads it. -->
+<script src="borders.js"></script>
+<script src="data.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

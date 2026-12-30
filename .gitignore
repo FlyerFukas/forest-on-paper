@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+results/
+rebuilt/
+raw/
+!src/wildfire_priority/raw/
+# Eurostat GISCO borders: every user downloads them, they must not be passed on
+map/borders.js
+*.geojson
