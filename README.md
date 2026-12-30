@@ -4,7 +4,9 @@
 
 <sub>© EuroGeographics for the administrative boundaries. © OpenStreetMap contributors. Source of the borders: Eurostat GISCO, NUTS 2024.</sub>
 
-What do satellites and open data show about forest, fire, climate, water, land and people in a region, and does the official record say the same? This software brings the answers together for the NUTS-3 regions of the European Union and Turkey (in Turkey the 81 provinces): tables, a map, indices, a comparison of records with satellites, and a wildfire priority ranking.
+What do satellites and open data show about forest, fire, climate, water, land and people in a region, and does the official record say the same? This software brings the answers together for the NUTS-3 regions of the European Union and Turkey (in Turkey the 81 provinces): tables, a map, indices, a comparison of records with satellites, and a wildfire priority ranking. **It works with CSV files: every table is a CSV file, and no database or server is needed.**
+
+**What is in each CSV file?** See the [data dictionary](data/README.md).
 
 *Türkçe özet: [README.tr.md](README.tr.md)*
 
@@ -31,8 +33,6 @@ The layer groups:
 | Population (4) | density, people near forest, forest near settlements, urban population |
 | Green land (10) | green area, grassland, parks, cemeteries, sports grounds, orchards, mapped grass, buildings, protected area |
 | Priority (2) | wildfire priority with two methods |
-
-It uses CSV files only. There is no database, no server and no account.
 
 ## Installation
 
@@ -116,11 +116,12 @@ The [user guide](docs/USER_GUIDE.md) explains how to change weights, indices, re
 
 ## What is not included
 
-The complete system has 61 layers at this level. 56 are here and three more appear when you add the official tables (with a fourth for comparison). Nothing in this list is missing by mistake.
+The complete system has 62 layers at this level. 56 are here; the other six are in the first four rows. Nothing in this list is missing by mistake.
 
 | Not included | Reason |
 |---|---|
 | Layers "forest on paper", "paper minus space" and "burned area on paper" (Turkey) | They need the tables of the Turkish forest service, whose terms of reuse are not known. The calculation is included, see above. |
+| Layer "burned area from space, 2019-2024" (Turkey) | Satellite data only, so its values are here: they are the years 2019 to 2024 of the layer "Burned area, two sources". It becomes a layer of its own together with the official record, because it serves only that comparison. |
 | Layer "number of official protected sites" (Turkey) | Comes from an official register whose terms of reuse are not known. |
 | Layer "world priority" | Ranks the regions against the whole world, so it needs data from outside the EU and Turkey. |
 | Official protected sites of Turkey in the layer "protected area" | Same register. The layer uses OpenStreetMap only, also in Turkey. There the share is on average 1.5 points lower than with the register, and the green index of a province differs by up to 1.6 points. The wildfire criteria are not affected. |
@@ -137,7 +138,7 @@ The complete system has 61 layers at this level. 56 are here and three more appe
 | Folder | Content |
 |---|---|
 | `src/forest_on_paper/` | the package; `raw/` holds the steps from source files to region tables |
-| `data/` | region tables, map layers, index definitions, literature weights, reference output; columns in [data/README.md](data/README.md) |
+| `data/` | all tables as CSV files: region tables, map layers, index definitions, literature weights, reference output; columns in [data/README.md](data/README.md) |
 | `map/` | map and index builder; `borders.js` and `records.js` are added on your computer |
 | `examples/` | the example in one script |
 | `tests/` | automatic tests |

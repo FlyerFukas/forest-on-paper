@@ -1,6 +1,8 @@
 # Kağıttaki Orman, Uydudaki Orman (Türkçe özet)
 
-Uydular ve açık veriler bir bölgenin ormanı, yangını, iklimi, suyu, arazisi ve nüfusu için ne gösteriyor? Resmi kayıt da aynısını mı söylüyor? Bu yazılım cevapları Avrupa Birliği ve Türkiye'nin NUTS-3 bölgeleri (Türkiye'de 81 il) için bir araya getirir.
+Uydular ve açık veriler bir bölgenin ormanı, yangını, iklimi, suyu, arazisi ve nüfusu için ne gösteriyor? Resmi kayıt da aynısını mı söylüyor? Bu yazılım cevapları Avrupa Birliği ve Türkiye'nin NUTS-3 bölgeleri (Türkiye'de 81 il) için bir araya getirir. **Sistem CSV dosyalarıyla çalışır: bütün tablolar CSV'dir, veritabanı ve sunucu gerekmez.**
+
+**Hangi CSV'de ne var?** [Veri sözlüğü](data/README.md) her dosyayı ve sütunu açıklar (İngilizce).
 
 ## İçinde ne var?
 
@@ -43,7 +45,6 @@ OGM tabloları depoda yok, çünkü paylaşım koşulları belli değil.
 - Öncelik olasılığı, ağırlıkların belirsizliğini anlatır. Yangın çıkma olasılığı değildir.
 - Kayıt ile uydu arasındaki fark, kaydın yanlış olduğunu göstermez. İkisi farklı şeyleri sayar.
 - Şırnak ve Hakkari hesaba girer, ama resmi kayıt ile uydu bu iki ilde uyuşmadığı için olasılık, sıra ve puanları bütün dosyalarda ve haritada boş bırakılır.
-- Sistem yalnız CSV dosyalarıyla çalışır, veritabanı istemez.
 - Kodun lisansı GPL-3.0-only. Verinin koşulları ayrıdır: OpenStreetMap içeren tablolar ODbL ile paylaşılır, indirilen bölge sınırları ticari amaçla kullanılamaz. Ayrıntı: [data/LICENSES.md](data/LICENSES.md).
 - Pakete girmeyenlerin listesi, nedenleriyle birlikte [README.md](README.md) içindedir.
 
