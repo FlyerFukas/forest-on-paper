@@ -2,6 +2,7 @@
 
 import json
 
+import numpy as np
 import pandas as pd
 
 from . import indices
@@ -21,6 +22,15 @@ PALETTES = {
     "flow": ["#7a3f08", "#bd7f33", "#e6cc9c", "#f3f1ea", "#a5d8e3", "#4a9fb6", "#0a485c"],
     "difference": ["#0b5f73", "#4e98a8", "#a5d0d8", "#f3f1ea", "#e6cc9c", "#c08a3a", "#805008"],
 }
+
+
+def digits(value, decimals=None):
+    """Precision of the map: fixed decimals, or three significant digits for small shares."""
+    if not np.isfinite(value):
+        return np.nan
+    if decimals is None:
+        return float(f"{value:.3g}") if abs(value) < 100 else round(value, 1)
+    return float(np.round(value, decimals)) or (float(f"{value:.1g}") if value else 0.0)
 
 
 def numbers(series):

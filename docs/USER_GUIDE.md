@@ -14,7 +14,8 @@ Run them in the repository folder, or give the folder with `--root`, before the 
 | `forest-on-paper records --csv FILE` | the same with your own table: `region_id, year, forest_ha, burned_ha` |
 | `forest-on-paper map` | writes `map/data.js` again from the tables in `data/` |
 | `python examples/run_example.py` | the same as `run`, without installing the package |
-| `python -m forest_on_paper.raw STEP --raw FOLDER` | rebuilds one region table from source files, see [RAW_DATA.md](RAW_DATA.md) |
+| `python -m forest_on_paper.raw STEP --raw FOLDER` | rebuilds one table or group of map layers from source files, see [RAW_DATA.md](RAW_DATA.md) |
+| `python -m forest_on_paper.raw compare` | compares the rebuilt map layers with the published ones |
 
 `run` ends with exit code 0 if all numbers agree and 1 if one differs.
 

@@ -1,3 +1,4 @@
+a/building
 a/leisure=park,garden,dog_park,playground,recreation_ground,golf_course,pitch,common,nature_reserve
 a/landuse=village_green,flowerbed,recreation_ground,grass,meadow,greenfield,forest,allotments,orchard,vineyard,plant_nursery,cemetery
 a/natural=grassland,heath,wood,scrub,wetland

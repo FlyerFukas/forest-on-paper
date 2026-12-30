@@ -192,3 +192,36 @@ def single_measures(tables):
             p = permutation_p(y, x, beta[0], picked)
             rows.append(_row(label, beta[0], error, permutation_p=p, regions=int(keep.sum())))
     return pd.DataFrame(rows).rename(columns={"model": "measure"})
+
+
+def fire_weather_link(tables):
+    """Map layer: how much of the change in burned area goes along with fire weather, %.
+
+    Correlation of log burned area and summer fire weather over the 11 years of a region. The
+    series is short, so the values are pulled towards the mean of the country, and the country
+    means towards the overall mean (empirical Bayes, on the Fisher z scale). The result is the
+    square of the correlation; a negative correlation counts as 0. Empty without any fire.
+    """
+    years = list(BURNED_YEARS)
+    y = to_grid(tables["burned_area_yearly"], "burned_natural_km2", years)
+    x = to_grid(tables["fire_weather_yearly"], "fwi_summer", years)
+    regions = tables["regions"].sort_index()
+    burned = y.sum(axis=1) > 0
+    country = regions.country.to_numpy()[burned]
+    a, b = np.log10(y[burned] + 0.01), x[burned]
+    a, b = a - a.mean(axis=1, keepdims=True), b - b.mean(axis=1, keepdims=True)
+    r = (a * b).sum(axis=1) / np.sqrt((a**2).sum(axis=1) * (b**2).sum(axis=1))
+    z = np.arctanh(np.clip(r, -0.995, 0.995))
+    noise = 1 / (len(years) - 3)
+    names, group = np.unique(country, return_inverse=True)
+    size = np.bincount(group)
+    mean = np.bincount(group, z) / size
+    within = max(((z - mean[group]) ** 2).sum() / max(len(z) - len(names), 1) - noise, 0.005)
+    error = (within + noise) / size
+    overall = (mean / error).sum() / (1 / error).sum()
+    between = max(np.average((mean - overall) ** 2 - error, weights=size), 0.005)
+    centre = (mean / error + overall / between) / (1 / error + 1 / between)
+    link = np.tanh(centre[group] + within / (within + noise) * (z - centre[group]))
+    out = pd.Series(np.nan, regions.index)
+    out[burned] = 100 * np.clip(link, 0, None) ** 2
+    return out

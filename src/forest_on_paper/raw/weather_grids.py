@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from ..config import WEATHER_YEARS
 from . import grids, regions
 
 BOX = [72, -25, 27, 45]  # north, west, south, east
@@ -50,6 +51,40 @@ def download_drought(raw, years):
     }
     client = cdsapi.Client(url="https://cds.climate.copernicus.eu/api")
     client.retrieve("derived-drought-historical-monthly", request, str(target))
+
+
+def download_map_weather(raw):
+    """Source files of danger days, long drought and the pressure anomaly.
+
+    The box reaches further west than that of the ranking, so that it covers the Azores.
+    """
+    import cdsapi
+
+    raw = Path(raw)
+    fires = cdsapi.Client()
+    store = cdsapi.Client(url="https://cds.climate.copernicus.eu/api")
+    jobs = []
+    for year in WEATHER_YEARS:
+        jobs.append((fires, "cems-fire-historical-v1", raw / f"fwi_summer/fwi_{year}.nc", {
+            "product_type": ["reanalysis"], "variable": ["fire_weather_index"],
+            "dataset_type": "consolidated_dataset", "system_version": ["4_1"], "year": [str(year)],
+            "month": ["06", "07", "08"], "day": [f"{d:02d}" for d in range(1, 32)],
+            "grid": "0.25/0.25", "data_format": "netcdf", "area": DROUGHT_BOX,
+        }))
+    jobs.append((store, "derived-drought-historical-monthly", raw / "spei/spei12_12.zip", {
+        "variable": ["standardised_precipitation_evapotranspiration_index"], "accumulation_period": ["12"],
+        "version": "1_0", "product_type": ["reanalysis"], "dataset_type": "consolidated_dataset",
+        "year": [str(y) for y in WEATHER_YEARS], "month": ["12"], "area": DROUGHT_BOX,
+    }))
+    jobs.append((store, "reanalysis-era5-single-levels-monthly-means", raw / "pressure/msl_monthly.nc", {
+        "product_type": ["monthly_averaged_reanalysis"], "variable": ["mean_sea_level_pressure"],
+        "year": [str(y) for y in range(1991, 2026)], "month": ["06", "07", "08"], "time": ["00:00"],
+        "data_format": "netcdf", "download_format": "unarchived", "area": DROUGHT_BOX,
+    }))
+    for client, dataset, target, request in jobs:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists():
+            client.retrieve(dataset, request, str(target))
 
 
 def fire_weather(raw, ids):

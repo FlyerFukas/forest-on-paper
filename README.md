@@ -8,8 +8,6 @@ What do satellites and open data show about forest, fire, climate, water, land a
 
 **What is in each CSV file?** See the [data dictionary](data/README.md).
 
-*Türkçe özet: [README.tr.md](README.tr.md)*
-
 ## What it does
 
 | Part | Content |
@@ -108,6 +106,10 @@ print(result[result.country == "PT"].head())
 
 The [user guide](docs/USER_GUIDE.md) explains how to change weights, indices, regions and map layers.
 
+## From the source files
+
+The tables are ready to use, and the code that made them is included. Each of the 56 layers has a step that rebuilds it from the original satellite, climate and map files, and a command that compares the result with the published values. [Raw data](docs/RAW_DATA.md) lists the sources, the accounts some of them need, the step of every layer and what was checked.
+
 ## Reading the output
 
 - An index score depends on the chosen layers, weights and limits. It is a way to compare regions, not a measurement.
@@ -124,20 +126,19 @@ The complete system has 62 layers at this level. 56 are here; the other six are 
 | Layer "burned area from space, 2019-2024" (Turkey) | Satellite data only, so its values are here: they are the years 2019 to 2024 of the layer "Burned area, two sources". It becomes a layer of its own together with the official record, because it serves only that comparison. |
 | Layer "number of official protected sites" (Turkey) | Comes from an official register whose terms of reuse are not known. |
 | Layer "world priority" | Ranks the regions against the whole world, so it needs data from outside the EU and Turkey. |
-| Official protected sites of Turkey in the layer "protected area" | Same register. The layer uses OpenStreetMap only, also in Turkey. There the share is on average 1.5 points lower than with the register, and the green index of a province differs by up to 1.6 points. The wildfire criteria are not affected. |
+| Official protected sites of Turkey in the layer "protected area" | Same register. The layer uses OpenStreetMap only, also in Turkey. There the share is on average 1.5 points lower than with the register, and 8.4 points lower in the province with the largest difference (Manisa, TR332); the green index of a province differs by up to 1.6 points. The wildfire criteria are not affected. |
 | Result of Şırnak (TRC33) and Hakkari (TRB24) in the priority layers and in indices with a fire layer | The official fire record and the satellites disagree too strongly there. Both provinces are calculated and are part of every count, but their probability, rank and score are left empty. |
 | Five of the 1,246 NUTS-3 regions | The French overseas regions (FRY) are listed in `regions.csv`, but the fire data do not cover them. The other tables and the map have 1,241 regions. |
 | Region borders | Their terms do not include passing them on. `forest-on-paper borders` gets them from Eurostat GISCO. |
 | Other levels: countries, districts, municipalities, the rest of the world | This version covers NUTS-3 only. Layers that exist only for whole countries, such as the national forest statistics of the FAO, are therefore missing too. |
-| Rebuilding every layer from its source files | The steps exist for the wildfire criteria, burned area, weather and water. For the other layers the source and method are given in the map and in `data/map/layer_catalog.csv`. |
 | Monthly updates | They would need a personal key for the Copernicus data stores. |
-| Source files | Too large. [docs/RAW_DATA.md](docs/RAW_DATA.md) says where to get them. |
+| Source files | About 25 GB. [docs/RAW_DATA.md](docs/RAW_DATA.md) says where to get them and which code makes each of the 56 layers from them. |
 
 ## Repository
 
 | Folder | Content |
 |---|---|
-| `src/forest_on_paper/` | the package; `raw/` holds the steps from source files to region tables |
+| `src/forest_on_paper/` | the package; `raw/` holds the steps from source files to the region tables and map layers |
 | `data/` | all tables as CSV files: region tables, map layers, index definitions, literature weights, reference output; columns in [data/README.md](data/README.md) |
 | `map/` | map and index builder; `borders.js` and `records.js` are added on your computer |
 | `examples/` | the example in one script |

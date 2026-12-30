@@ -11,10 +11,9 @@ Satellite side: forest area 2020 from the JRC map, burned natural land from EFFI
 import json
 import re
 
-import numpy as np
 import pandas as pd
 
-from .map_data import layer_entry
+from .map_data import digits, layer_entry
 from .tables import TableError, study_regions
 
 OGM_PAGE = "https://www.ogm.gov.tr/tr/e-kutuphane/resmi-istatistikler"
@@ -24,7 +23,9 @@ COLUMNS = ["region_id", "year", "forest_ha", "burned_ha"]
 LARGE = 3  # the satellite shows more than three times the record ...
 LARGE_KM2 = 10  # ... and at least this much burned land
 
-_TITLES = {  # first cell of the two OGM tables, the same in every year
+# Titles of the two OGM tables (first cell, the same in every year): "Distribution of forest area by province"
+# and "Distribution of forest fires by province". The files are in Turkish, so the titles must stay as they are.
+_TITLES = {
     "forest_ha": re.compile(r"Orman alanının il düzeyinde dağılımı\D*(20\d\d)"),
     "burned_ha": re.compile(r"İllere göre orman yangınlarının dağılımı\D*(20\d\d)"),
 }
@@ -172,28 +173,19 @@ def summary(table):
     return "\n".join(lines)
 
 
-def _digits(value, decimals=None):
-    """Precision of the map: fixed decimals, or three significant digits for small shares."""
-    if not np.isfinite(value):
-        return np.nan
-    if decimals is None:
-        return float(f"{value:.3g}") if abs(value) < 100 else round(value, 1)
-    return round(value, decimals) or (float(f"{value:.1g}") if value else 0.0)
-
-
 def write_map(root, table, yearly):
     """Write map/records.js: four more layers for the map on this computer."""
     regions = study_regions(root)
     area = regions.area_km2[table.index]
     values = {
-        "forest_area_official": {str(FOREST_YEAR): table.forest_record_pct.map(lambda v: _digits(v, 1))},
-        "forest_area_difference": {str(FOREST_YEAR): table.forest_difference_points.map(lambda v: _digits(v, 1))},
+        "forest_area_official": {str(FOREST_YEAR): table.forest_record_pct.map(lambda v: digits(v, 1))},
+        "forest_area_difference": {str(FOREST_YEAR): table.forest_difference_points.map(lambda v: digits(v, 1))},
         "burned_area_official": {
-            **{str(year): yearly[year].map(_digits) for year in yearly},
-            "mean": yearly.mean(axis=1).map(_digits),
+            **{str(year): yearly[year].map(digits) for year in yearly},
+            "mean": yearly.mean(axis=1).map(digits),
         },
         "burned_area_satellite": {
-            "mean": (table.burned_satellite_km2 / table.fire_years / area * 100).map(_digits)
+            "mean": (table.burned_satellite_km2 / table.fire_years / area * 100).map(digits)
         },
     }
     source = "Official record passed by the user; JRC GFC2020, EFFIS and MODIS"

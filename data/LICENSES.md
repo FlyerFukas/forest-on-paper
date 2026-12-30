@@ -50,5 +50,6 @@ The borders are not part of this repository. `forest-on-paper borders` downloads
 | DynQual, scenarios 2005-2100 | CC BY 4.0 ([Zenodo record](https://zenodo.org/records/14677665)) | Jones et al. 2023, [10.5281/zenodo.14677665](https://doi.org/10.5281/zenodo.14677665). Changed: change of river flow per region, middle of five models. |
 | OpenStreetMap, Geofabrik extract of 10 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) |
 | GISCO NUTS 2024 (used for the calculation, not included) | Not for commercial purposes, not transferable, source to be acknowledged ([GISCO statistical units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units)) | © EuroGeographics for the administrative boundaries. Turkey: based on information from TurkStat. |
+| geoBoundaries CGAZ (land of neighbouring countries, used for the calculation, not included) | CC BY 4.0 / ODbL ([repository](https://github.com/wmgeolab/geoBoundaries), read 30 December 2026) | Runfola et al. 2020, [10.1371/journal.pone.0231866](https://doi.org/10.1371/journal.pone.0231866) |
 
 The providers are not responsible for any use of these tables.
